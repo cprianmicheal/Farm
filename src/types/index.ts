@@ -351,7 +351,12 @@ export interface SiteVisualSlot {
 export interface FertilizerProduct {
   id: string;
   name: string;
-  category: 'Compound NPK' | 'Palm & Organic' | 'Nitrogen & Potash' | 'Micronutrients & Foliar';
+  category:
+    | 'Compound NPK'
+    | 'Palm & Organic'
+    | 'Nitrogen & Potash'
+    | 'Micronutrients & Foliar'
+    | 'Insecticides & Chemicals';
   formula?: string;
   bagWeight: string;
   price: number;
@@ -359,6 +364,7 @@ export interface FertilizerProduct {
   image: string;
   description: string;
   applicationGuide?: string;
+  showOnHomepage?: boolean;
   dateAdded: string;
 }
 

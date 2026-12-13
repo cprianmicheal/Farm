@@ -1,136 +1,120 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
 import { PageHero } from '../components/PageHero';
-import { FolderGit2 } from 'lucide-react';
+import { FolderGit2, PlusCircle, ArrowRight, ShieldCheck, MapPin, Users } from 'lucide-react';
 
 export const ProjectsProgrammesPage: React.FC = () => {
-  const { programmes } = useApp();
-
-  const ongoingProjects = [
-    {
-      title: 'Kaduna Grain Processing & Export Logistics Hub',
-      status: 'Ongoing (85% Complete)',
-      budget: '$25,000,000 USD',
-      beneficiaries: '15,000 Cereal Farmers',
-      location: 'Kaduna Free Trade Zone',
-      desc: 'Constructing a 50,000-ton capacity industrial grain cleaning, optical sorting, and rail-linked warehousing terminal.'
-    },
-    {
-      title: 'Benue River Basin Solar Irrigation Corridor',
-      status: 'Ongoing (60% Complete)',
-      budget: '$18,500,000 USD',
-      beneficiaries: '320 Farming Cooperatives',
-      location: 'Makurdi & Gboko Corridor',
-      desc: 'Installing 450 solar deep-aquifer pumps driving sub-surface drip irrigation for year-round vegetable and tuber cropping.'
-    },
-    {
-      title: 'National Drone Fleet & Soil Telemetry Expansion',
-      status: 'Ongoing (70% Complete)',
-      budget: '$12,000,000 USD',
-      beneficiaries: '45,000 Smallholders',
-      location: 'Nationwide (18 States)',
-      desc: 'Deploying 120 RTK agricultural spraying drones and 1,500 subterranean soil capacitance sensor probes.'
-    }
-  ];
-
-  const completedProjects = [
-    {
-      title: 'Ibadan Regional Mechanisation Service Centre',
-      status: 'Completed (Operational)',
-      budget: '$8,200,000 USD',
-      beneficiaries: '6,400 Farmers',
-      location: 'Ibadan, Oyo State',
-      desc: 'Fully commissioned tractor leasing depot equipped with 80 high-capacity combine harvesters and certified mechanics.'
-    },
-    {
-      title: 'Greenhouse Horticulture Commercial Incubator',
-      status: 'Completed (Operational)',
-      budget: '$6,500,000 USD',
-      beneficiaries: '450 Female Technicians',
-      location: 'Ogun State Basin',
-      desc: 'Constructed 45 climate-controlled glass greenhouse units producing export-grade bell peppers and tomatoes.'
-    }
-  ];
+  const { programmes, setCurrentPage } = useApp();
 
   return (
-    <div className="bg-slate-50 min-h-screen pb-16">
-      {/* Hero Banner */}
+    <div className="bg-slate-50 min-h-screen pb-20">
+      {/* Clean Unobstructed Hero Banner */}
       <PageHero
-        badge="Writing, Publishing & Agro Ventures"
+        badge="Initiatives & Agricultural Operations"
         title="Projects & Programmes Portfolio"
-        description="Explore our creative writing projects, published ebooks, biography series, digital branding portfolio, and De LUKE Tenera oil palm plantation initiatives."
+        description="All ongoing field initiatives, agro-processing hubs, seedling nursery distributions, and special operations are managed and published dynamically from the Admin Panel."
         image="/agrotech_processing.jpg"
-        icon={<FolderGit2 className="w-3.5 h-3.5 text-[#cca159]" />}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
-        {/* Featured Programmes Section */}
-        <div className="space-y-4">
-          <h2 className="typo-h3 text-slate-900 border-b border-slate-200 pb-2">
-            Flagship Programmes
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {programmes.map((p) => (
-              <div key={p.id} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#005930] uppercase">
-                  {p.category}
-                </span>
-                <h3 className="font-bold text-slate-900 text-lg">{p.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{p.description}</p>
-                <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs space-y-1">
-                  <div>Target: <strong className="text-slate-800">{p.targetBeneficiaries}</strong></div>
-                  <div className="text-[#005930] font-semibold">{p.impactSummary}</div>
-                </div>
-              </div>
-            ))}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        {programmes.length === 0 ? (
+          <div className="bg-white p-10 sm:p-14 rounded-3xl border border-slate-200 text-center space-y-5 shadow-sm max-w-2xl mx-auto">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-[#005930] flex items-center justify-center mx-auto">
+              <FolderGit2 className="w-8 h-8 text-[#cca159]" />
+            </div>
+            <h2 className="typo-h3 text-[#005930]">Projects Portfolio Ready for Upload</h2>
+            <p className="typo-secondary text-slate-600 leading-relaxed">
+              This page is completely free and ready for your content. You can add, edit, or upload all your agricultural projects, infrastructure expansions, budgets, and beneficiary milestones directly from your Admin CMS dashboard.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setCurrentPage('admin')}
+                className="inline-flex items-center gap-2 bg-[#005930] hover:bg-emerald-900 text-white typo-btn px-6 py-3 rounded-xl shadow-sm transition-all duration-200 cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4 text-[#cca159]" />
+                <span>Upload Projects in Admin Panel</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage('contact')}
+                className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 typo-btn px-5 py-3 rounded-xl transition-all duration-200 cursor-pointer"
+              >
+                <span>Contact Project Desk</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 gap-4">
+              <div>
+                <h2 className="typo-h2 text-[#005930]">Published Initiatives &amp; Operations</h2>
+                <p className="typo-secondary text-slate-600 mt-1">
+                  Active programs, agricultural expansions, and community empowerment ventures.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCurrentPage('admin')}
+                className="inline-flex items-center gap-1.5 typo-btn text-xs text-[#005930] hover:underline cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4 text-[#cca159]" />
+                <span>Manage in Admin Panel</span>
+              </button>
+            </div>
 
-        {/* Ongoing Infrastructure Projects */}
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2">
-            Ongoing Infrastructure Projects
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {ongoingProjects.map((p, i) => (
-              <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
-                <div className="flex justify-between items-start">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                    {p.status}
-                  </span>
-                  <span className="text-xs font-mono text-[#005930] font-bold">{p.budget}</span>
-                </div>
-                <h3 className="font-bold text-slate-900 text-base">{p.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{p.desc}</p>
-                <div className="text-xs text-slate-500 pt-2 border-t border-slate-100 flex justify-between">
-                  <span>Location: {p.location}</span>
-                  <span>{p.beneficiaries}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {programmes.map((p) => (
+                <div
+                  key={p.id}
+                  className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition-shadow flex flex-col"
+                >
+                  {p.image && (
+                    <div className="h-48 overflow-hidden bg-slate-100 border-b border-slate-100">
+                      <img
+                        src={p.image}
+                        alt={p.title}
+                        className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = '/agrotech_processing.jpg';
+                        }}
+                      />
+                    </div>
+                  )}
+                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-[#005930] border border-emerald-200 uppercase tracking-wider">
+                          {p.category || 'Agricultural Project'}
+                        </span>
+                      </div>
+                      <h3 className="typo-card-title text-slate-900">{p.title}</h3>
+                      <p className="typo-secondary text-slate-600 leading-relaxed">{p.description}</p>
+                    </div>
 
-        {/* Completed Projects */}
-        <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-slate-900 border-b border-slate-200 pb-2">
-            Commissioned & Completed Facilities
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {completedProjects.map((p, i) => (
-              <div key={i} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-3">
-                <div className="flex justify-between items-start">
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#005930] border border-emerald-200">
-                    {p.status}
-                  </span>
-                  <span className="text-xs font-mono text-[#005930] font-bold">{p.budget}</span>
+                    {(p.targetBeneficiaries || p.impactSummary) && (
+                      <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 typo-caption space-y-1.5">
+                        {p.targetBeneficiaries && (
+                          <div className="flex items-center gap-1.5 text-slate-700">
+                            <Users className="w-3.5 h-3.5 text-[#cca159] shrink-0" />
+                            <span>Target: <strong className="text-slate-900">{p.targetBeneficiaries}</strong></span>
+                          </div>
+                        )}
+                        {p.impactSummary && (
+                          <div className="flex items-center gap-1.5 text-[#005930] font-semibold">
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span>{p.impactSummary}</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <h3 className="font-bold text-slate-900 text-base">{p.title}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{p.desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

@@ -66,7 +66,8 @@ export const FertilizerPage: React.FC = () => {
     'Compound NPK',
     'Palm & Organic',
     'Nitrogen & Potash',
-    'Micronutrients & Foliar'
+    'Micronutrients & Foliar',
+    'Insecticides & Chemicals'
   ];
 
   const filteredFertilizers = useMemo(() => {
@@ -77,6 +78,7 @@ export const FertilizerPage: React.FC = () => {
       const matchesSearch =
         !q ||
         item.name.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
         (item.formula || '').toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q);
       return matchesCat && matchesSearch;
@@ -98,15 +100,15 @@ export const FertilizerPage: React.FC = () => {
   return (
     <div className="bg-slate-50 min-h-screen pb-20">
       <PageHero
-        badge="Soil Nutrition & Farm Inputs"
-        title="Fertilizers & Crop Nutrition Store"
-        description={`Quality granular NPK, organic palm boosters, prilled urea, and potassium fertilizers for oil palm estates and commercial farms across Nigeria. Order directly via Access Bank transfer or WhatsApp (${orderPhoneDisplay}).`}
+        badge="Soil Nutrition, Insecticides & Agro-Chemicals"
+        title="Fertilizers, Insecticides & Crop Store"
+        description={`Quality granular NPK, organic palm boosters, prilled urea, potash fertilizers, and crop protection insecticides & agro-chemicals across Nigeria. Order directly via Access Bank transfer or WhatsApp (${orderPhoneDisplay}).`}
         image={heroImage}
       >
         <div className="pt-2 flex flex-wrap items-center gap-3">
           <a
             href={`https://wa.me/${orderPhoneClean}?text=${encodeURIComponent(
-              'Hello Luke Chukwunta, I want to place a fertilizer order.'
+              'Hello Luke Chukwunta, I want to place a fertilizer or agro-chemical order.'
             )}`}
             target="_blank"
             rel="noreferrer"
@@ -145,22 +147,24 @@ export const FertilizerPage: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search NPK, Urea, Organic..."
+                placeholder="Search NPK, Urea, Insecticides, Chemicals..."
                 className="w-full pl-10 pr-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#005930]"
               />
             </div>
           </div>
         </div>
 
-        {/* Fertilizer Product Catalog Grid */}
+        {/* Fertilizer & Agro-Chemical Product Catalog Grid */}
         {filteredFertilizers.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
             <Sprout className="w-10 h-10 text-emerald-700 mx-auto opacity-70" />
             <h3 className="typo-card-title text-slate-900">
-              No fertilizers matched your filter
+              No products matched your filter
             </h3>
             <p className="typo-secondary text-slate-500 max-w-md mx-auto">
-              Clear your search filter or choose another fertilizer category to view available stock.
+              {selectedCategory === 'Insecticides & Chemicals'
+                ? 'No insecticides or agro-chemicals have been uploaded yet. You can post new insecticides and chemical products anytime from your Admin Panel.'
+                : 'Clear your search filter or choose another category to view available stock.'}
             </p>
             <button
               type="button"
@@ -170,7 +174,7 @@ export const FertilizerPage: React.FC = () => {
               }}
               className="px-5 py-2.5 bg-[#005930] text-white typo-btn rounded-xl cursor-pointer"
             >
-              Show All Fertilizers
+              Show All Products
             </button>
           </div>
         ) : (

@@ -16,15 +16,26 @@ export const PageHero: React.FC<PageHeroProps> = ({
   image,
   children
 }) => {
+  const [currentSrc, setCurrentSrc] = React.useState(image || '/hero-bg.jpg');
+
+  React.useEffect(() => {
+    setCurrentSrc(image || '/hero-bg.jpg');
+  }, [image]);
+
   const showBadge = badge && !badge.toLowerCase().includes('de luke ezeiji');
 
   return (
     <div className="w-full">
-      {/* Unobstructed Hero Image — ZERO text, pills, or dark overlays over image */}
-      <div className="w-full h-[200px] sm:h-[280px] lg:h-[340px] bg-slate-900 overflow-hidden border-b border-slate-200">
+      {/* Unobstructed Hero Image — ZERO text, pills, icons or dark overlays over image */}
+      <div className="w-full h-[220px] sm:h-[300px] lg:h-[360px] bg-slate-900 overflow-hidden border-b border-slate-200">
         <img
-          src={image}
+          src={currentSrc}
           alt={title}
+          onError={() => {
+            if (currentSrc !== '/hero-bg.jpg') {
+              setCurrentSrc('/hero-bg.jpg');
+            }
+          }}
           fetchPriority="high"
           decoding="async"
           className="hero-img w-full h-full object-cover object-center"

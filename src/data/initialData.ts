@@ -1427,7 +1427,7 @@ export const initialFertilizers: FertilizerProduct[] = [
     category: 'Nitrogen & Potash',
     formula: 'N 46%+ Granular Urea',
     bagWeight: '50 kg Bag',
-    price: 38000,
+    price: 55000,
     stockStatus: 'In Stock',
     image: '/images/fertilizers/indorama-urea.jpg',
     description:
@@ -1441,7 +1441,7 @@ export const initialFertilizers: FertilizerProduct[] = [
     category: 'Compound NPK',
     formula: 'NPK 20-10-10',
     bagWeight: '25 kg Bag',
-    price: 24500,
+    price: 75000,
     stockStatus: 'In Stock',
     image: '/images/fertilizers/golden-npk-201010.jpg',
     description:
@@ -1455,7 +1455,7 @@ export const initialFertilizers: FertilizerProduct[] = [
     category: 'Palm & Organic',
     formula: 'NPK 12:12:17 + 3MgO',
     bagWeight: '50 kg Bag',
-    price: 46500,
+    price: 72000,
     stockStatus: 'In Stock',
     image: '/images/fertilizers/masterchem-npk-3mgo.jpg',
     description:
@@ -1469,7 +1469,7 @@ export const initialFertilizers: FertilizerProduct[] = [
     category: 'Palm & Organic',
     formula: 'NPK 12:12:17 + 2MgO',
     bagWeight: '50 kg Bag',
-    price: 45500,
+    price: 60000,
     stockStatus: 'In Stock',
     image: '/images/fertilizers/masterchem-npk-2mgo.jpg',
     description:

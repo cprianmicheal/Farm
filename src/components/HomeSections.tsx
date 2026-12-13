@@ -236,20 +236,20 @@ export const HomeSections: React.FC = () => {
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
               <div>
                 <span className="typo-eyebrow text-[#cca159] block mb-1.5">
-                  AGRO PALM &amp; SOIL NUTRITION STORE
+                  AGRO PALM, INSECTICIDES &amp; SOIL STORE
                 </span>
                 <h2 className="typo-h2 text-[#005930]">
-                  Featured Fertilizers Ready for Dispatch
+                  Featured Fertilizers &amp; Agro-Chemicals
                 </h2>
                 <p className="typo-secondary text-gray-600 max-w-2xl mt-1.5">
-                  Authentic Indorama Urea, Golden NPK, Masterchem 12:12:17, Kieserite, and Muriate of Potash (MOP). Orders route directly to {waDisplay}.
+                  Authentic Indorama Urea, Golden NPK, Masterchem 12:12:17, Kieserite, Muriate of Potash (MOP), and crop protection insecticides. Orders route directly to {waDisplay}.
                 </p>
               </div>
               <button
                 onClick={() => setCurrentPage('fertilizer')}
                 className="px-5 py-2.5 rounded-xl bg-[#005930] hover:bg-emerald-900 text-white typo-btn inline-flex items-center gap-2 transition-colors cursor-pointer shrink-0 self-start md:self-end"
               >
-                <span>View All {fertilizers.length} Fertilizers</span>
+                <span>View All {fertilizers.length} Products</span>
                 <ArrowRight className="w-4 h-4 text-[#cca159]" />
               </button>
             </div>
@@ -268,6 +268,9 @@ export const HomeSections: React.FC = () => {
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = '/agrotech_harvesting.jpg';
+                        }}
                         className="w-full h-full object-contain"
                       />
                     </div>

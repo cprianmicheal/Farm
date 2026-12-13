@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
+import { InvestmentOpportunity } from '../types';
 import { PageHero } from '../components/PageHero';
 import { TrendingUp, DollarSign, CheckCircle, Shield, Building2, Send, X, Clock } from 'lucide-react';
 
@@ -77,7 +78,7 @@ export const InvestmentExpandedPage: React.FC = () => {
 
         {/* Investment Opportunities Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {investments.map((opp) => (
+          {investments.map((opp: InvestmentOpportunity) => (
             <div
               key={opp.id}
               className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4 flex flex-col justify-between"

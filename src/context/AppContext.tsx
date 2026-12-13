@@ -76,6 +76,16 @@ import {
   syncAllTablesToSupabase
 } from '../utils/supabaseCms';
 
+const safeReadJson = <T,>(key: string, fallback: T): T => {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved) return fallback;
+    return JSON.parse(saved) as T;
+  } catch {
+    return fallback;
+  }
+};
+
 interface AppContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -113,7 +123,9 @@ interface AppContextType {
   deleteMediaItem: (id: string) => void;
   
   programmes: ProgrammeItem[];
-  
+  addProgramme: (item: Omit<ProgrammeItem, 'id'>) => ProgrammeItem;
+  updateProgramme: (id: string, updates: Partial<ProgrammeItem>) => void;
+  deleteProgramme: (id: string) => void;
   investments: InvestmentOpportunity[];
   addInvestment: (inv: InvestmentOpportunity) => void;
   
@@ -326,25 +338,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
 
   // Users & Auth
-  const [users, setUsers] = useState<User[]>(() => {
-    const saved = localStorage.getItem('granoo_users');
-    return saved ? JSON.parse(saved) : initialUsers;
-  });
+  const [users, setUsers] = useState<User[]>(() => safeReadJson('granoo_users', initialUsers));
 
-  const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('granoo_current_user');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [currentUser, setCurrentUser] = useState<User | null>(() =>
+    safeReadJson<User | null>('granoo_current_user', null)
+  );
 
-  const [impactStats, setImpactStats] = useState<ImpactStat[]>(() => {
-    const saved = localStorage.getItem('granoo_impact_stats');
-    return saved ? JSON.parse(saved) : initialImpactStats;
-  });
+  const [impactStats, setImpactStats] = useState<ImpactStat[]>(() =>
+    safeReadJson('granoo_impact_stats', initialImpactStats)
+  );
 
-  const [leaders, setLeaders] = useState<Leader[]>(() => {
-    const saved = localStorage.getItem('granoo_leaders');
-    return saved ? JSON.parse(saved) : initialLeaders;
-  });
+  const [leaders, setLeaders] = useState<Leader[]>(() =>
+    safeReadJson('granoo_leaders', initialLeaders)
+  );
 
   const [products, setProducts] = useState<ProductItem[]>(() => {
     const migratedProdV2 = localStorage.getItem('luke_products_v2');
@@ -407,16 +413,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addAuditLog('Services Reset', 'Admin', 'Restored services to default authentic imagery');
   };
 
-  const [agroGallery, setAgroGallery] = useState<MediaGalleryItem[]>(() => {
-    const saved = localStorage.getItem('luke_agro_gallery');
-    return saved ? JSON.parse(saved) : initialAgroGallery;
-  });
+  const [agroGallery, setAgroGallery] = useState<MediaGalleryItem[]>(() =>
+    safeReadJson('luke_agro_gallery', initialAgroGallery)
+  );
 
   // Writing & Publishing Books State
-  const [books, setBooks] = useState<BookPublication[]>(() => {
-    const saved = localStorage.getItem('luke_books_publications');
-    return saved ? JSON.parse(saved) : initialBooks;
-  });
+  const [books, setBooks] = useState<BookPublication[]>(() =>
+    safeReadJson('luke_books_publications', initialBooks)
+  );
 
   const addBookPublication = (bookData: Omit<BookPublication, 'id' | 'publishDate'>): BookPublication => {
     const newBook: BookPublication = {
@@ -646,13 +650,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // Fertilizer Products Storefront State
   const [fertilizers, setFertilizers] = useState<FertilizerProduct[]>(() => {
-    const migratedV3 = localStorage.getItem('luke_fert_catalog_v3');
+    const migratedV4 = localStorage.getItem('luke_fert_catalog_v4');
     const saved = localStorage.getItem('luke_fertilizers');
     if (saved) {
       try {
         const parsed: FertilizerProduct[] = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          if (!migratedV3) {
+          if (!migratedV4) {
             const customItems = parsed.filter((item) => !OLD_DEFAULT_FERT_IDS.has(item.id));
             const existingMap = new Map(customItems.map((i) => [i.id, i]));
             const merged = [
@@ -661,13 +665,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 const existing = existingMap.get(seed.id);
                 if (!existing) return seed;
                 return {
-                  ...existing,
+                  ...seed,
+                  price: seed.price, // enforce latest requested prices
                   image: !existing.image || existing.image.includes('i.ibb.co') ? seed.image : existing.image
                 };
               })
             ];
             localStorage.setItem('luke_fertilizers', JSON.stringify(merged));
-            localStorage.setItem('luke_fert_catalog_v3', '1');
+            localStorage.setItem('luke_fert_catalog_v4', '1');
             return merged;
           }
           return parsed;
@@ -676,7 +681,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // fallback to initial
       }
     }
-    localStorage.setItem('luke_fert_catalog_v3', '1');
+    localStorage.setItem('luke_fert_catalog_v4', '1');
     return initialFertilizers;
   });
 
@@ -948,78 +953,121 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return true;
   };
 
-  const [programmes] = useState<ProgrammeItem[]>(initialProgrammes);
-
-  const [investments, setInvestments] = useState<InvestmentOpportunity[]>(() => {
-    const saved = localStorage.getItem('granoo_investments');
-    return saved ? JSON.parse(saved) : initialInvestments;
+  const [programmes, setProgrammes] = useState<ProgrammeItem[]>(() => {
+    const saved = localStorage.getItem('luke_programmes');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        // fallback
+      }
+    }
+    return [];
   });
 
-  const [publications, setPublications] = useState<Publication[]>(() => {
-    const saved = localStorage.getItem('granoo_publications');
-    return saved ? JSON.parse(saved) : initialPublications;
-  });
+  const addProgramme = (item: Omit<ProgrammeItem, 'id'>) => {
+    const newProg: ProgrammeItem = {
+      ...item,
+      id: `proj-${Date.now()}`
+    };
+    setProgrammes((prev) => {
+      const updated = [newProg, ...prev];
+      localStorage.setItem('luke_programmes', JSON.stringify(updated));
+      return updated;
+    });
+    addAuditLog('Project Added', 'Admin', `Added project "${newProg.title}"`);
+    return newProg;
+  };
+
+  const updateProgramme = (id: string, updates: Partial<ProgrammeItem>) => {
+    setProgrammes((prev) => {
+      const updated = prev.map((p) => (p.id === id ? { ...p, ...updates } : p));
+      localStorage.setItem('luke_programmes', JSON.stringify(updated));
+      return updated;
+    });
+    addAuditLog('Project Updated', 'Admin', `Updated project ID ${id}`);
+  };
+
+  const deleteProgramme = (id: string) => {
+    setProgrammes((prev) => {
+      const updated = prev.filter((p) => p.id !== id);
+      localStorage.setItem('luke_programmes', JSON.stringify(updated));
+      return updated;
+    });
+    addAuditLog('Project Deleted', 'Admin', `Deleted project ID ${id}`);
+  };
+
+  const [investments, setInvestments] = useState<InvestmentOpportunity[]>(() =>
+    safeReadJson('granoo_investments', initialInvestments)
+  );
+
+  const [publications, setPublications] = useState<Publication[]>(() =>
+    safeReadJson('granoo_publications', initialPublications)
+  );
 
   const [news, setNews] = useState<NewsArticle[]>(() => {
-    const saved = localStorage.getItem('granoo_news');
-    return saved ? JSON.parse(saved) : initialNews;
+    const saved = localStorage.getItem('luke_news') || localStorage.getItem('granoo_news');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.some((n: any) => n.id === 'summit-2024' || n.id === 'cbn-facility')) {
+          localStorage.removeItem('granoo_news');
+          localStorage.removeItem('luke_news');
+          return [];
+        }
+        return parsed;
+      } catch {
+        return [];
+      }
+    }
+    return [];
   });
 
   const [events] = useState<EventItem[]>(initialEvents);
   const [successStories] = useState<SuccessStory[]>(initialSuccessStories);
 
-  const [applications, setApplications] = useState<FarmerApplication[]>(() => {
-    const saved = localStorage.getItem('granoo_applications');
-    return saved ? JSON.parse(saved) : initialApplications;
-  });
+  const [applications, setApplications] = useState<FarmerApplication[]>(() =>
+    safeReadJson('granoo_applications', initialApplications)
+  );
 
-  const [farmerRegistrations, setFarmerRegistrations] = useState<FarmerRegistration[]>(() => {
-    const saved = localStorage.getItem('granoo_farmer_registrations');
-    return saved ? JSON.parse(saved) : initialFarmerRegistrations;
-  });
+  const [farmerRegistrations, setFarmerRegistrations] = useState<FarmerRegistration[]>(() =>
+    safeReadJson('granoo_farmer_registrations', initialFarmerRegistrations)
+  );
 
-  const [investmentApplications, setInvestmentApplications] = useState<InvestmentApplication[]>(() => {
-    const saved = localStorage.getItem('granoo_investment_apps');
-    return saved ? JSON.parse(saved) : initialInvestmentApplications;
-  });
+  const [investmentApplications, setInvestmentApplications] = useState<InvestmentApplication[]>(() =>
+    safeReadJson('granoo_investment_apps', initialInvestmentApplications)
+  );
 
-  const [jobVacancies, setJobVacancies] = useState<JobVacancy[]>(() => {
-    const saved = localStorage.getItem('granoo_job_vacancies');
-    return saved ? JSON.parse(saved) : initialJobVacancies;
-  });
+  const [jobVacancies, setJobVacancies] = useState<JobVacancy[]>(() =>
+    safeReadJson('granoo_job_vacancies', initialJobVacancies)
+  );
 
-  const [jobApplications, setJobApplications] = useState<JobApplication[]>(() => {
-    const saved = localStorage.getItem('granoo_job_applications');
-    return saved ? JSON.parse(saved) : initialJobApplications;
-  });
+  const [jobApplications, setJobApplications] = useState<JobApplication[]>(() =>
+    safeReadJson('granoo_job_applications', initialJobApplications)
+  );
 
-  const [enquiries, setEnquiries] = useState<EnquiryMessage[]>(() => {
-    const saved = localStorage.getItem('granoo_enquiries');
-    return saved ? JSON.parse(saved) : initialEnquiries;
-  });
+  const [enquiries, setEnquiries] = useState<EnquiryMessage[]>(() =>
+    safeReadJson('granoo_enquiries', initialEnquiries)
+  );
 
-  const [auditLogs, setAuditLogs] = useState<AuditLog[]>(() => {
-    const saved = localStorage.getItem('granoo_audit_logs');
-    return saved ? JSON.parse(saved) : initialAuditLogs;
-  });
+  const [auditLogs, setAuditLogs] = useState<AuditLog[]>(() =>
+    safeReadJson('granoo_audit_logs', initialAuditLogs)
+  );
 
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => {
-    const saved = localStorage.getItem('granoo_chats');
-    if (saved) return JSON.parse(saved);
-    return [
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() =>
+    safeReadJson('granoo_chats', [
       {
         id: 'msg-init',
         sender: 'agent',
         text: 'Hi there, please let us know how we can help you with financing, precision sensors, or agricultural technology!',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       }
-    ];
-  });
+    ])
+  );
 
-  const [newsletterSubscribers, setNewsletterSubscribers] = useState<string[]>(() => {
-    const saved = localStorage.getItem('granoo_subscribers');
-    return saved ? JSON.parse(saved) : ['agri.grower@greenvalley.org', 'director@savannahfarms.ng'];
-  });
+  const [newsletterSubscribers, setNewsletterSubscribers] = useState<string[]>(() =>
+    safeReadJson('granoo_subscribers', ['agri.grower@greenvalley.org', 'director@savannahfarms.ng'])
+  );
 
   const [activeDocument, setActiveDocument] = useState<Publication | null>(null);
   const [activeLeaderModal, setActiveLeaderModal] = useState<Leader | null>(null);
@@ -1141,7 +1189,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setCurrentPage = (page: PageId) => {
     setCurrentPageState(page);
-    localStorage.setItem('granoo_page', page);
+    try {
+      localStorage.setItem('granoo_page', page);
+      if (page !== 'admin' && window.location.hash.toLowerCase() === '#admin') {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    } catch {
+      // ignore storage errors
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -1739,7 +1794,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const saved = localStorage.getItem('luke_cms_publish_state');
     if (saved) {
       try {
-        return { ...defaultPublishState, ...JSON.parse(saved) };
+        const parsed = JSON.parse(saved);
+        if (parsed.status === 'unpublished') {
+          parsed.status = 'published';
+        }
+        return { ...defaultPublishState, ...parsed };
       } catch {
         // fallback
       }
@@ -2364,6 +2423,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addMediaItem,
         deleteMediaItem,
         programmes,
+        addProgramme,
+        updateProgramme,
+        deleteProgramme,
         investments,
         addInvestment,
         publications,

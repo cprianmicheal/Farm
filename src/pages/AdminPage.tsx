@@ -166,6 +166,9 @@ export const AdminPage: React.FC = () => {
     addFertilizer,
     updateFertilizer,
     deleteFertilizer,
+    programmes,
+    addProgramme,
+    deleteProgramme,
     syncAllCmsToSupabase
   } = useApp();
 
@@ -186,6 +189,8 @@ export const AdminPage: React.FC = () => {
   const [fertImage, setFertImage] = useState('');
   const [fertDesc, setFertDesc] = useState('');
   const [fertGuide, setFertGuide] = useState('');
+  const [fertShowOnHomepage, setFertShowOnHomepage] = useState(true);
+  const [fertAdminFilter, setFertAdminFilter] = useState<string>('All');
   const [fertSaveSuccess, setFertSaveSuccess] = useState(false);
 
   const handleSaveAdminFertilizer = (e: React.FormEvent) => {
@@ -200,7 +205,8 @@ export const AdminPage: React.FC = () => {
       stockStatus: fertStockStatus,
       image: fertImage || fertilizers[0]?.image || fertilizerDefaultHeroImage,
       description: fertDesc.trim(),
-      applicationGuide: fertGuide.trim() || undefined
+      applicationGuide: fertGuide.trim() || undefined,
+      showOnHomepage: fertShowOnHomepage
     };
 
     if (editingFert) {
@@ -221,7 +227,8 @@ export const AdminPage: React.FC = () => {
       setFertImage('');
       setFertDesc('');
       setFertGuide('');
-    }, 1000);
+      setFertShowOnHomepage(true);
+    }, 900);
   };
 
   // Books CMS State
@@ -443,6 +450,8 @@ export const AdminPage: React.FC = () => {
   const [projectTitle, setProjectTitle] = useState('');
   const [projectLocation, setProjectLocation] = useState('Enugu Agbanoke Farm Nursery');
   const [projectBudget, setProjectBudget] = useState('₦450,000,000');
+  const [projectDesc, setProjectDesc] = useState('');
+  const [projectCategory, setProjectCategory] = useState('Agricultural Project');
 
   // Media drag & drop handlers
   const handleMediaFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -895,7 +904,7 @@ export const AdminPage: React.FC = () => {
     { id: 'pricing', label: 'Global Prices & Bank', icon: Landmark },
     { id: 'thematic', label: 'Homepage Thematic Areas', icon: LayoutGrid },
     { id: 'books', label: 'Books & Publishing', icon: BookOpen },
-    { id: 'fertilizers', label: 'Fertilizers & Soil Store', icon: Leaf },
+    { id: 'fertilizers', label: 'Fertilizers & Chemicals', icon: Leaf },
     { id: 'visuals', label: 'Visuals & Image Placement', icon: Sliders },
     { id: 'websites', label: 'Websites (Digital)', icon: Laptop },
     { id: 'services', label: 'Service Management', icon: Wrench },
@@ -3270,11 +3279,11 @@ export const AdminPage: React.FC = () => {
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-[#005930] text-xs font-bold uppercase tracking-wider mb-2">
                     <Leaf className="w-3.5 h-3.5 text-[#cca159]" />
-                    <span>Fertilizers &amp; Crop Nutrition CMS</span>
+                    <span>Fertilizers, Insecticides &amp; Chemicals CMS</span>
                   </div>
-                  <h2 className="text-xl font-bold text-slate-900">Upload &amp; Manage Fertilizer Products</h2>
+                  <h2 className="text-xl font-bold text-slate-900">Upload &amp; Manage Fertilizers, Insecticides &amp; Chemicals</h2>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Add NPK, organic palm boosters, urea, and farm fertilizers directly to the dedicated Fertilizer Store page. All orders route to 09157062582.
+                    Post NPK fertilizers, organic boosters, and Insecticides &amp; Chemicals. Toggle &ldquo;Show on Homepage&rdquo; on any item to feature it directly on the homepage.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -3284,7 +3293,28 @@ export const AdminPage: React.FC = () => {
                     className="px-4 py-2.5 border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl cursor-pointer flex items-center gap-1.5"
                   >
                     <Eye className="w-3.5 h-3.5" />
-                    <span>View Live Page</span>
+                    <span>View Live Store</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingFert(null);
+                      setFertName('');
+                      setFertCategory('Insecticides & Chemicals');
+                      setFertFormula('');
+                      setFertBagWeight('1 Litre Bottle');
+                      setFertPrice('');
+                      setFertStockStatus('In Stock');
+                      setFertImage('');
+                      setFertDesc('');
+                      setFertGuide('');
+                      setFertShowOnHomepage(true);
+                      setShowFertForm(true);
+                    }}
+                    className="px-4 py-2.5 bg-[#cca159] hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow-sm cursor-pointer flex items-center gap-1.5"
+                  >
+                    <PlusCircle className="w-4 h-4" />
+                    <span>Post Insecticide / Chemical</span>
                   </button>
                   <button
                     type="button"
@@ -3299,12 +3329,13 @@ export const AdminPage: React.FC = () => {
                       setFertImage('');
                       setFertDesc('');
                       setFertGuide('');
+                      setFertShowOnHomepage(true);
                       setShowFertForm(true);
                     }}
                     className="px-4 py-2.5 bg-[#005930] hover:bg-emerald-900 text-white font-bold text-xs rounded-xl shadow-sm cursor-pointer flex items-center gap-1.5"
                   >
                     <UploadCloud className="w-4 h-4 text-[#cca159]" />
-                    <span>Upload New Fertilizer</span>
+                    <span>Upload Fertilizer</span>
                   </button>
                 </div>
               </div>
@@ -3313,7 +3344,7 @@ export const AdminPage: React.FC = () => {
                 <div className="bg-white p-6 rounded-2xl border border-emerald-200 shadow-sm space-y-4">
                   <div className="flex items-center justify-between border-b pb-3">
                     <h3 className="font-bold text-base text-slate-900">
-                      {editingFert ? `Edit: ${editingFert.name}` : 'Upload New Fertilizer Product'}
+                      {editingFert ? `Edit: ${editingFert.name}` : 'Upload New Fertilizer or Insecticide / Chemical'}
                     </h3>
                     <button
                       type="button"
@@ -3327,14 +3358,14 @@ export const AdminPage: React.FC = () => {
                   {fertSaveSuccess && (
                     <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>Fertilizer saved and published live to the Fertilizer Store page!</span>
+                      <span>Product saved and published live to the Fertilizer &amp; Agro-Chemicals Store!</span>
                     </div>
                   )}
 
                   <form onSubmit={handleSaveAdminFertilizer} className="grid grid-cols-1 lg:grid-cols-12 gap-5 text-xs">
                     <div className="lg:col-span-5 space-y-3">
                       <DragDropImagePicker
-                        label="Fertilizer Product Photo (Drag & Drop or Media Library)"
+                        label="Product Photo (Drag & Drop or Media Library)"
                         category="Fertilizers"
                         value={fertImage}
                         onChange={(url) => setFertImage(url)}
@@ -3350,7 +3381,7 @@ export const AdminPage: React.FC = () => {
                             required
                             value={fertName}
                             onChange={(e) => setFertName(e.target.value)}
-                            placeholder="e.g. NPK 15-15-15 Compound"
+                            placeholder={fertCategory === 'Insecticides & Chemicals' ? 'e.g. Cypermethrin 10% EC Insecticide' : 'e.g. NPK 15-15-15 Compound'}
                             className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-[#005930]"
                           />
                         </div>
@@ -3365,6 +3396,7 @@ export const AdminPage: React.FC = () => {
                             <option value="Palm & Organic">Palm &amp; Organic</option>
                             <option value="Nitrogen & Potash">Nitrogen &amp; Potash</option>
                             <option value="Micronutrients & Foliar">Micronutrients &amp; Foliar</option>
+                            <option value="Insecticides & Chemicals">Insecticides &amp; Chemicals</option>
                           </select>
                         </div>
                       </div>
@@ -3382,12 +3414,12 @@ export const AdminPage: React.FC = () => {
                           />
                         </div>
                         <div>
-                          <label className="block font-bold text-slate-700 mb-1">Bag Weight / Pack</label>
+                          <label className="block font-bold text-slate-700 mb-1">Bag Weight / Pack Size</label>
                           <input
                             type="text"
                             value={fertBagWeight}
                             onChange={(e) => setFertBagWeight(e.target.value)}
-                            placeholder="50 kg Bag"
+                            placeholder="50 kg Bag or 1 Litre Bottle"
                             className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-[#005930]"
                           />
                         </div>
@@ -3406,12 +3438,12 @@ export const AdminPage: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="block font-bold text-slate-700 mb-1">Nutrient Formula (Optional)</label>
+                        <label className="block font-bold text-slate-700 mb-1">Active Ingredient / Formula (Optional)</label>
                         <input
                           type="text"
                           value={fertFormula}
                           onChange={(e) => setFertFormula(e.target.value)}
-                          placeholder="e.g. N 15% · P₂O₅ 15% · K₂O 15%"
+                          placeholder={fertCategory === 'Insecticides & Chemicals' ? 'e.g. Lambda-Cyhalothrin 2.5% EC' : 'e.g. N 15% · P₂O₅ 15% · K₂O 15%'}
                           className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-[#005930]"
                         />
                       </div>
@@ -3423,21 +3455,39 @@ export const AdminPage: React.FC = () => {
                           required
                           value={fertDesc}
                           onChange={(e) => setFertDesc(e.target.value)}
-                          placeholder="Describe benefits for oil palm, maize, cassava, and vegetable crops..."
+                          placeholder="Describe benefits for oil palm, pest protection, maize, cassava, and vegetable crops..."
                           className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-[#005930]"
                         />
                       </div>
 
                       <div>
-                        <label className="block font-bold text-slate-700 mb-1">Application Guide (Optional)</label>
+                        <label className="block font-bold text-slate-700 mb-1">Usage / Dosage Guide (Optional)</label>
                         <input
                           type="text"
                           value={fertGuide}
                           onChange={(e) => setFertGuide(e.target.value)}
-                          placeholder="e.g. Apply 200g–300g per palm ring twice yearly"
+                          placeholder="e.g. Mix 30ml per 15L knapsack sprayer or apply 200g per palm"
                           className="w-full px-3 py-2 border rounded-xl outline-none focus:ring-2 focus:ring-[#005930]"
                         />
                       </div>
+
+                      {/* Show on Homepage Control */}
+                      <label className="flex items-center gap-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={fertShowOnHomepage}
+                          onChange={(e) => setFertShowOnHomepage(e.target.checked)}
+                          className="w-4 h-4 accent-[#005930] rounded cursor-pointer"
+                        />
+                        <div>
+                          <span className="font-bold text-slate-900 block">
+                            Show this product on Homepage
+                          </span>
+                          <span className="text-[11px] text-slate-600">
+                            When checked, this product appears immediately in the Homepage Featured Products showcase as well as the Fertilizer &amp; Chemicals page.
+                          </span>
+                        </div>
+                      </label>
 
                       <div className="flex justify-end gap-2 pt-2">
                         <button
@@ -3451,7 +3501,7 @@ export const AdminPage: React.FC = () => {
                           type="submit"
                           className="px-5 py-2 bg-[#005930] hover:bg-emerald-900 text-white rounded-xl font-bold shadow-sm cursor-pointer"
                         >
-                          {editingFert ? 'Update Fertilizer' : 'Publish Fertilizer'}
+                          {editingFert ? 'Update Product' : 'Publish Product'}
                         </button>
                       </div>
                     </div>
@@ -3459,65 +3509,129 @@ export const AdminPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Existing Fertilizer Inventory */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {fertilizers.map((item) => (
-                  <div key={item.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between">
-                    <div>
-                      <div className="aspect-[4/3] w-full bg-slate-50 p-2 overflow-hidden border-b border-slate-100">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                      <div className="p-4 space-y-2">
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-[#005930]">
-                          {item.category} · {item.bagWeight} · {item.stockStatus}
-                        </div>
-                        <h3 className="font-bold text-sm text-slate-900">{item.name}</h3>
-                        <p className="text-xs text-slate-600 line-clamp-2">{item.description}</p>
-                        <div className="font-mono font-extrabold text-sm text-[#005930]">
-                          {item.price > 0 ? `₦${item.price.toLocaleString()}` : 'Price on Enquiry'}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-4 pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingFert(item);
-                          setFertName(item.name);
-                          setFertCategory(item.category);
-                          setFertFormula(item.formula || '');
-                          setFertBagWeight(item.bagWeight);
-                          setFertPrice(item.price > 0 ? String(item.price) : '');
-                          setFertStockStatus(item.stockStatus);
-                          setFertImage(item.image);
-                          setFertDesc(item.description);
-                          setFertGuide(item.applicationGuide || '');
-                          setShowFertForm(true);
-                        }}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1 cursor-pointer"
-                      >
-                        <Edit className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteFertilizer(item.id)}
-                        className="px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-600 flex items-center gap-1 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete</span>
-                      </button>
-                    </div>
-                  </div>
+              {/* Category Filter Bar */}
+              <div className="flex flex-wrap items-center gap-2 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs">
+                {[
+                  'All',
+                  'Compound NPK',
+                  'Palm & Organic',
+                  'Nitrogen & Potash',
+                  'Micronutrients & Foliar',
+                  'Insecticides & Chemicals'
+                ].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setFertAdminFilter(cat)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      fertAdminFilter === cat
+                        ? 'bg-[#005930] text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {cat}
+                  </button>
                 ))}
+              </div>
+
+              {/* Existing Fertilizer & Chemicals Inventory */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {fertilizers
+                  .map((item, idx) => ({ item, idx }))
+                  .filter(({ item }) => fertAdminFilter === 'All' || item.category === fertAdminFilter)
+                  .map(({ item, idx }) => {
+                    const isShownOnHome =
+                      item.showOnHomepage === true ||
+                      (item.showOnHomepage === undefined && idx < 4);
+                    return (
+                      <div key={item.id} className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col justify-between">
+                        <div>
+                          <div className="aspect-[4/3] w-full bg-slate-50 p-2 overflow-hidden border-b border-slate-100">
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              loading="lazy"
+                              decoding="async"
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="p-4 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#005930]">
+                                {item.category} · {item.bagWeight}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  isShownOnHome
+                                    ? 'bg-emerald-100 text-[#005930]'
+                                    : 'bg-slate-100 text-slate-500'
+                                }`}
+                              >
+                                {isShownOnHome ? 'On Homepage' : 'Store Only'}
+                              </span>
+                            </div>
+                            <h3 className="font-bold text-sm text-slate-900">{item.name}</h3>
+                            <p className="text-xs text-slate-600 line-clamp-2">{item.description}</p>
+                            <div className="font-mono font-extrabold text-sm text-[#005930]">
+                              {item.price > 0 ? `₦${item.price.toLocaleString()}` : 'Price on Enquiry'}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-4 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateFertilizer({
+                                ...item,
+                                showOnHomepage: !isShownOnHome
+                              })
+                            }
+                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors ${
+                              isShownOnHome
+                                ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+                                : 'bg-emerald-50 text-[#005930] border border-emerald-200 hover:bg-emerald-100'
+                            }`}
+                          >
+                            {isShownOnHome ? 'Hide from Homepage' : 'Show on Homepage'}
+                          </button>
+
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingFert(item);
+                                setFertName(item.name);
+                                setFertCategory(item.category);
+                                setFertFormula(item.formula || '');
+                                setFertBagWeight(item.bagWeight);
+                                setFertPrice(item.price > 0 ? String(item.price) : '');
+                                setFertStockStatus(item.stockStatus);
+                                setFertImage(item.image);
+                                setFertDesc(item.description);
+                                setFertGuide(item.applicationGuide || '');
+                                setFertShowOnHomepage(isShownOnHome);
+                                setShowFertForm(true);
+                              }}
+                              className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1 cursor-pointer"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteFertilizer(item.id)}
+                              className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-600 flex items-center gap-1 cursor-pointer"
+                              title="Delete product"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           )}
@@ -3833,25 +3947,49 @@ export const AdminPage: React.FC = () => {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  { title: 'Agbanoke 250,000 Tenera Seedling Expansion', status: 'Ongoing', budget: '₦250,000,000', location: 'Enugu State', farmers: '1,200 Planters' },
-                  { title: 'International Writing & Publishing Hub', status: 'Commissioned', budget: '₦80,000,000', location: 'Global Online', farmers: '350 Authors' },
-                  { title: 'South-East Oil Palm Nursery Irrigation Network', status: 'Phase 2', budget: '₦120,000,000', location: 'Enugu / Anambra', farmers: '850 Farmers' },
-                  { title: 'Corporate Biography & Executive Dossier Service', status: 'Active', budget: '₦45,000,000', location: 'Nigeria / UK / US', farmers: '75 Leaders' }
-                ].map((proj, i) => (
-                  <div key={i} className="p-5 border border-slate-200 rounded-xl bg-slate-50 space-y-2">
-                    <div className="flex justify-between items-start">
-                      <h4 className="font-bold text-slate-900 text-sm">{proj.title}</h4>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                        {proj.status}
-                      </span>
+              {programmes.length === 0 ? (
+                <div className="text-center py-12 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50 space-y-3">
+                  <FolderGit2 className="w-8 h-8 text-slate-400 mx-auto" />
+                  <div className="font-bold text-slate-800 text-sm">No Projects or Programmes Added Yet</div>
+                  <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                    Click &quot;Add New Project&quot; above to upload your project title, target beneficiaries, location, budget, and description.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {programmes.map((proj) => (
+                    <div key={proj.id} className="p-5 border border-slate-200 rounded-xl bg-slate-50 space-y-3 flex flex-col justify-between">
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-start gap-2">
+                          <h4 className="font-bold text-slate-900 text-sm leading-snug">{proj.title}</h4>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#005930] shrink-0">
+                            {proj.category || 'Agricultural Project'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-600 line-clamp-2">{proj.description}</p>
+                        <div className="text-xs text-slate-700 font-semibold pt-1 border-t border-slate-200/60 flex flex-wrap gap-2">
+                          {proj.targetBeneficiaries && <span>Target: {proj.targetBeneficiaries}</span>}
+                          {proj.impactSummary && <span className="text-[#005930]">· {proj.impactSummary}</span>}
+                        </div>
+                      </div>
+                      <div className="flex justify-end pt-2 border-t border-slate-200/60">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (confirm(`Delete project "${proj.title}"?`)) {
+                              deleteProgramme(proj.id);
+                            }
+                          }}
+                          className="px-2.5 py-1 text-xs font-semibold text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors cursor-pointer flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-600 font-semibold">{proj.location} · Budget: {proj.budget}</div>
-                    <div className="text-xs text-slate-500">{proj.farmers}</div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -4439,32 +4577,57 @@ export const AdminPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Location</label>
+                <label className="block font-bold text-slate-700 mb-1">Target / Beneficiaries</label>
                 <input
                   type="text"
                   value={projectLocation}
                   onChange={(e) => setProjectLocation(e.target.value)}
+                  placeholder="e.g. 1,200 Farmers · Enugu State"
                   className="w-full px-3 py-2 border rounded-xl"
                 />
               </div>
               <div>
-                <label className="block font-bold text-slate-700 mb-1">Approved Budget</label>
+                <label className="block font-bold text-slate-700 mb-1">Budget / Impact Highlights</label>
                 <input
                   type="text"
                   value={projectBudget}
                   onChange={(e) => setProjectBudget(e.target.value)}
+                  placeholder="e.g. ₦250,000,000 · High Oil Extraction Yield"
+                  className="w-full px-3 py-2 border rounded-xl"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Project Description</label>
+                <textarea
+                  value={projectDesc}
+                  onChange={(e) => setProjectDesc(e.target.value)}
+                  rows={3}
+                  placeholder="Details of the project, infrastructure, and goals..."
                   className="w-full px-3 py-2 border rounded-xl"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  alert('Project registered successfully!');
+                  if (!projectTitle.trim()) {
+                    alert('Please enter a project title');
+                    return;
+                  }
+                  addProgramme({
+                    title: projectTitle.trim(),
+                    category: projectCategory || 'Agricultural Project',
+                    description: projectDesc.trim() || 'Strategic agricultural and rural enterprise project.',
+                    targetBeneficiaries: projectLocation.trim() || 'Regional Farmers',
+                    impactSummary: projectBudget.trim() || 'Active initiative',
+                    image: '/agrotech_processing.jpg'
+                  });
+                  setProjectTitle('');
+                  setProjectDesc('');
                   setShowAddProjectModal(false);
                 }}
                 className="w-full py-2.5 bg-[#005930] text-white font-bold rounded-xl hover:bg-emerald-900 cursor-pointer"
               >
-                Save Project
+                Save &amp; Publish Project
               </button>
             </div>
           </div>

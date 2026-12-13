@@ -228,15 +228,19 @@ export async function fetchCmsStateFromSupabase(
   if (!supabaseUrl || !anonKey) return null;
   const cleanUrl = supabaseUrl.replace(/\/+$/, '');
   try {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? window.setTimeout(() => controller.abort(), 5000) : null;
     const res = await fetch(
       `${cleanUrl}/rest/v1/site_cms_state?state_key=eq.global_cms&select=payload&limit=1`,
       {
         headers: {
           apikey: anonKey,
           Authorization: `Bearer ${anonKey}`
-        }
+        },
+        signal: controller?.signal
       }
     );
+    if (timeoutId) window.clearTimeout(timeoutId);
     if (!res.ok) return null;
     const rows = await res.json();
     if (Array.isArray(rows) && rows[0]?.payload) {

@@ -82,7 +82,7 @@ export const ResearchPage: React.FC = () => {
         badge="Web Design & Digital Solutions Division"
         title="Websites & Custom Digital Solutions"
         description={`High-performance websites, corporate portals, and custom web applications designed and built by ${activeSiteContent.brandName}. Helping businesses, agro-enterprises, and global brands thrive online.`}
-        image="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1600&q=80"
+        image="/agrotech_digital_field.jpg"
       >
         <div className="pt-3 flex flex-wrap items-center gap-3">
           <button

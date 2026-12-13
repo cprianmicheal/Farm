@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -10,28 +10,84 @@ import { LeaderModal } from './components/LeaderModal';
 import { PaymentModal } from './components/PaymentModal';
 import { Footer } from './components/Footer';
 
-const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
-const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
-const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
-const UserDashboardPage = lazy(() => import('./pages/UserDashboardPage').then((m) => ({ default: m.UserDashboardPage })));
+const loadLoginPage = () => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage }));
+const loadRegisterPage = () => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage }));
+const loadForgotPasswordPage = () => import('./pages/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage }));
+const loadResetPasswordPage = () => import('./pages/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage }));
+const loadVerifyEmailPage = () => import('./pages/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage }));
+const loadUserDashboardPage = () => import('./pages/UserDashboardPage').then((m) => ({ default: m.UserDashboardPage }));
+const loadAboutExpandedPage = () => import('./pages/AboutExpandedPage').then((m) => ({ default: m.AboutExpandedPage }));
+const loadAgriculturePage = () => import('./pages/AgriculturePage').then((m) => ({ default: m.AgriculturePage }));
+const loadFertilizerPage = () => import('./pages/FertilizerPage').then((m) => ({ default: m.FertilizerPage }));
+const loadProductsServicesPage = () => import('./pages/ProductsServicesPage').then((m) => ({ default: m.ProductsServicesPage }));
+const loadInvestmentExpandedPage = () => import('./pages/InvestmentExpandedPage').then((m) => ({ default: m.InvestmentExpandedPage }));
+const loadFarmersPage = () => import('./pages/FarmersPage').then((m) => ({ default: m.FarmersPage }));
+const loadProjectsProgrammesPage = () => import('./pages/ProjectsProgrammesPage').then((m) => ({ default: m.ProjectsProgrammesPage }));
+const loadResearchPage = () => import('./pages/ResearchPage').then((m) => ({ default: m.ResearchPage }));
+const loadNewsMediaPage = () => import('./pages/NewsMediaPage').then((m) => ({ default: m.NewsMediaPage }));
+const loadCareersPage = () => import('./pages/CareersPage').then((m) => ({ default: m.CareersPage }));
+const loadContactPage = () => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage }));
+const loadAdminPage = () => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage }));
 
-const AboutExpandedPage = lazy(() => import('./pages/AboutExpandedPage').then((m) => ({ default: m.AboutExpandedPage })));
-const AgriculturePage = lazy(() => import('./pages/AgriculturePage').then((m) => ({ default: m.AgriculturePage })));
-const FertilizerPage = lazy(() => import('./pages/FertilizerPage').then((m) => ({ default: m.FertilizerPage })));
-const ProductsServicesPage = lazy(() => import('./pages/ProductsServicesPage').then((m) => ({ default: m.ProductsServicesPage })));
-const InvestmentExpandedPage = lazy(() => import('./pages/InvestmentExpandedPage').then((m) => ({ default: m.InvestmentExpandedPage })));
-const FarmersPage = lazy(() => import('./pages/FarmersPage').then((m) => ({ default: m.FarmersPage })));
-const ProjectsProgrammesPage = lazy(() => import('./pages/ProjectsProgrammesPage').then((m) => ({ default: m.ProjectsProgrammesPage })));
-const ResearchPage = lazy(() => import('./pages/ResearchPage').then((m) => ({ default: m.ResearchPage })));
-const NewsMediaPage = lazy(() => import('./pages/NewsMediaPage').then((m) => ({ default: m.NewsMediaPage })));
-const CareersPage = lazy(() => import('./pages/CareersPage').then((m) => ({ default: m.CareersPage })));
-const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
-const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const LoginPage = lazy(loadLoginPage);
+const RegisterPage = lazy(loadRegisterPage);
+const ForgotPasswordPage = lazy(loadForgotPasswordPage);
+const ResetPasswordPage = lazy(loadResetPasswordPage);
+const VerifyEmailPage = lazy(loadVerifyEmailPage);
+const UserDashboardPage = lazy(loadUserDashboardPage);
+const AboutExpandedPage = lazy(loadAboutExpandedPage);
+const AgriculturePage = lazy(loadAgriculturePage);
+const FertilizerPage = lazy(loadFertilizerPage);
+const ProductsServicesPage = lazy(loadProductsServicesPage);
+const InvestmentExpandedPage = lazy(loadInvestmentExpandedPage);
+const FarmersPage = lazy(loadFarmersPage);
+const ProjectsProgrammesPage = lazy(loadProjectsProgrammesPage);
+const ResearchPage = lazy(loadResearchPage);
+const NewsMediaPage = lazy(loadNewsMediaPage);
+const CareersPage = lazy(loadCareersPage);
+const ContactPage = lazy(loadContactPage);
+const AdminPage = lazy(loadAdminPage);
+
+class PageErrorBoundary extends React.Component<
+  { children: React.ReactNode; onResetHome: () => void },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode; onResetHome: () => void }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center bg-slate-50 px-4 py-16">
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 max-w-md text-center space-y-4 shadow-sm">
+            <h2 className="typo-h4 text-slate-900">Unable to load this section</h2>
+            <p className="typo-secondary text-slate-600">
+              Please refresh or return to the homepage to continue browsing.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                this.setState({ hasError: false });
+                this.props.onResetHome();
+              }}
+              className="px-5 py-2.5 bg-[#005930] text-white typo-btn rounded-xl cursor-pointer"
+            >
+              Return to Homepage
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 const PageLoader: React.FC = () => (
-  <div className="min-h-[60vh] flex items-center justify-center bg-slate-50 pt-24">
+  <div className="min-h-[55vh] flex items-center justify-center bg-slate-50 pt-16">
     <div className="flex flex-col items-center gap-3 text-slate-500 text-xs font-semibold">
       <div className="w-8 h-8 border-2 border-[#005930] border-t-transparent rounded-full animate-spin" />
       <span>Loading page...</span>
@@ -45,12 +101,23 @@ function MainLayout() {
     setCurrentPage,
     activeSiteContent,
     isPreviewingDraft,
-    setIsPreviewingDraft,
-    publishState
+    setIsPreviewingDraft
   } = useApp();
 
+  // Warm popular route chunks after initial homepage paint for instant navigation
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      loadFertilizerPage().catch(() => {});
+      loadAboutExpandedPage().catch(() => {});
+      loadAgriculturePage().catch(() => {});
+      loadProductsServicesPage().catch(() => {});
+      loadContactPage().catch(() => {});
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // Listen for /#admin hash navigation
-  React.useEffect(() => {
+  useEffect(() => {
     const checkHash = () => {
       const hash = window.location.hash.toLowerCase();
       if (hash === '#admin') {
@@ -66,9 +133,11 @@ function MainLayout() {
   if (currentPage === 'admin') {
     return (
       <div className="min-h-screen w-full bg-[#f4f6f5] text-slate-900 antialiased">
-        <Suspense fallback={<PageLoader />}>
-          <AdminPage />
-        </Suspense>
+        <PageErrorBoundary onResetHome={() => setCurrentPage('home')}>
+          <Suspense fallback={<PageLoader />}>
+            <AdminPage />
+          </Suspense>
+        </PageErrorBoundary>
       </div>
     );
   }
@@ -130,11 +199,6 @@ function MainLayout() {
         </div>
       )}
 
-      {publishState.status === 'unpublished' && !isPreviewingDraft && (
-        <div className="relative z-40 bg-slate-900 text-amber-200 px-4 py-2 text-center typo-caption">
-          Scheduled Content Update Underway — Some sections are temporarily paused in maintenance mode.
-        </div>
-      )}
 
       {/* Top Transparent or Sticky Header */}
       <Header />
@@ -150,28 +214,30 @@ function MainLayout() {
           </>
         )}
 
-        <Suspense fallback={<PageLoader />}>
-          {/* Auth Pages */}
-          {currentPage === 'login' && <LoginPage />}
-          {currentPage === 'register' && <RegisterPage />}
-          {currentPage === 'forgot-password' && <ForgotPasswordPage />}
-          {currentPage === 'reset-password' && <ResetPasswordPage />}
-          {currentPage === 'verify-email' && <VerifyEmailPage />}
-          {currentPage === 'dashboard' && <UserDashboardPage />}
+        <PageErrorBoundary onResetHome={() => setCurrentPage('home')}>
+          <Suspense fallback={<PageLoader />}>
+            {/* Auth Pages */}
+            {currentPage === 'login' && <LoginPage />}
+            {currentPage === 'register' && <RegisterPage />}
+            {currentPage === 'forgot-password' && <ForgotPasswordPage />}
+            {currentPage === 'reset-password' && <ResetPasswordPage />}
+            {currentPage === 'verify-email' && <VerifyEmailPage />}
+            {currentPage === 'dashboard' && <UserDashboardPage />}
 
-          {/* Institutional Expanded Pages */}
-          {(currentPage === 'about' || currentPage.startsWith('about/')) && <AboutExpandedPage />}
-          {currentPage === 'agriculture' && <AgriculturePage />}
-          {currentPage === 'fertilizer' && <FertilizerPage />}
-          {(currentPage === 'products' || currentPage === 'services') && <ProductsServicesPage />}
-          {currentPage === 'investment' && <InvestmentExpandedPage />}
-          {currentPage === 'farmers' && <FarmersPage />}
-          {(currentPage === 'projects' || currentPage === 'programmes') && <ProjectsProgrammesPage />}
-          {currentPage === 'research' && <ResearchPage />}
-          {(currentPage === 'news' || currentPage === 'media' || currentPage === 'publications' || currentPage === 'resources') && <NewsMediaPage />}
-          {(currentPage === 'careers' || currentPage.startsWith('careers/')) && <CareersPage />}
-          {currentPage === 'contact' && <ContactPage />}
-        </Suspense>
+            {/* Institutional Expanded Pages */}
+            {(currentPage === 'about' || currentPage.startsWith('about/')) && <AboutExpandedPage />}
+            {currentPage === 'agriculture' && <AgriculturePage />}
+            {currentPage === 'fertilizer' && <FertilizerPage />}
+            {(currentPage === 'products' || currentPage === 'services') && <ProductsServicesPage />}
+            {currentPage === 'investment' && <InvestmentExpandedPage />}
+            {currentPage === 'farmers' && <FarmersPage />}
+            {(currentPage === 'projects' || currentPage === 'programmes') && <ProjectsProgrammesPage />}
+            {currentPage === 'research' && <ResearchPage />}
+            {(currentPage === 'news' || currentPage === 'media' || currentPage === 'publications' || currentPage === 'resources') && <NewsMediaPage />}
+            {(currentPage === 'careers' || currentPage.startsWith('careers/')) && <CareersPage />}
+            {currentPage === 'contact' && <ContactPage />}
+          </Suspense>
+        </PageErrorBoundary>
       </main>
 
       {/* Institutional Footer (rendered across all pages) */}
